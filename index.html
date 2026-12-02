@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>9 hệ mật mã — Công cụ thực hành</title>
+<style>
+:root{color-scheme:light dark;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+--bg:#f5f5f7;--card:#fff;--fill:#f2f2f4;--fill-2:#e8e8ed;--seg:#fff;--text:#1d1d1f;--text-2:#6e6e73;--text-3:#86868b;--line:#e5e5ea;--line-2:#d2d2d7;
+--accent:#0071e3;--accent-2:#0077ed;--accent-3:#0062c4;--tint:#0066cc;--ring:rgba(0,113,227,.3);
+--bad-bg:#ffecea;--bad:#c7001a;--ok-bg:#e9f7ed;--ok:#1b7a34;--info-bg:#e8f1fc;--info:#0066cc;
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--s10:40px;--r1:10px;--r2:12px;--r3:18px;--ease:cubic-bezier(.32,.72,0,1);--t:.2s}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--fill:#2c2c2e;--fill-2:#3a3a3c;--seg:#636366;--text:#f5f5f7;--text-2:#a1a1a6;--text-3:#8e8e93;--line:#38383a;--line-2:#48484a;--tint:#2997ff;--ring:rgba(41,151,255,.4);--bad-bg:rgba(255,69,58,.16);--bad:#ff6961;--ok-bg:rgba(48,209,88,.16);--ok:#32d74b;--info-bg:rgba(41,151,255,.16);--info:#4da3ff}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font:400 16px/1.5 var(--font);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;font-synthesis:none;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,textarea,select{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:10;background:var(--bg);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar-in{max-width:1080px;margin:0 auto;padding:var(--s2) var(--s6);display:flex;align-items:center;gap:var(--s6)}
+.brand{display:flex;align-items:center;gap:var(--s2);flex:none;font-size:17px;font-weight:600;letter-spacing:-.01em}.brand svg{width:18px;height:18px}
+.tabs{display:flex;gap:var(--s1);flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;height:36px;padding:0 14px;border:0;border-radius:18px;background:transparent;color:var(--text-2);font-size:14px;font-weight:500;white-space:nowrap;transition:background var(--t) var(--ease),color var(--t) var(--ease)}
+.tab:hover{background:var(--fill)}.tab[aria-selected=true]{background:var(--text);color:var(--bg)}
+.page{max-width:1080px;margin:0 auto;padding:var(--s10) var(--s6) 64px;outline:0}
+h1{margin:0 0 var(--s8);font-size:clamp(34px,5vw,48px);line-height:1.08;font-weight:700;letter-spacing:-.03em}
+.workspace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.panel{min-width:0;background:var(--card);border-radius:var(--r3);padding:var(--s8)}
+.panel-title{margin:0 0 var(--s6);font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.015em}
+.headrow{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);margin-bottom:var(--s6)}.headrow .panel-title{margin:0}.status{font-size:13px;color:var(--text-2)}
+.field{margin-bottom:var(--s5);min-width:0}.field>label,.field>div>label{display:block;margin-bottom:var(--s2);font-size:13px;font-weight:600}
+.input,select,textarea{width:100%;min-width:0;border:1px solid transparent;border-radius:var(--r2);background:var(--fill);color:var(--text);font-size:16px;outline:0;transition:border-color var(--t) var(--ease),box-shadow var(--t) var(--ease)}
+.input,select{height:44px;padding:0 var(--s3)}
+select{-webkit-appearance:none;appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2386868b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px}
+textarea{min-height:160px;padding:var(--s3);line-height:1.55;resize:vertical}
+::placeholder{color:var(--text-3);opacity:1}
+.input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--ring)}
+.help{margin-top:var(--s2);font-size:13px;line-height:1.4;color:var(--text-2)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.segment{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px;margin-bottom:var(--s5);background:var(--fill);border-radius:var(--r2)}
+.segment button{height:40px;border:0;border-radius:var(--r1);background:transparent;color:var(--text-2);font-size:14px;font-weight:600;transition:background var(--t) var(--ease),color var(--t) var(--ease)}
+.segment button.active{background:var(--seg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}.des-format-field .segment{margin-bottom:0}
+.filebox{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin:calc(-1*var(--s2)) 0 var(--s5);padding:var(--s2) var(--s2) var(--s2) var(--s4);border:1px dashed var(--line-2);border-radius:var(--r2)}
+.filebox span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--text-2)}
+.filepick{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 var(--s3);border-radius:var(--r1);background:var(--fill);color:var(--tint);font-size:14px;font-weight:600;cursor:pointer}.filepick:hover{background:var(--fill-2)}
+.filebox input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.filebox:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--ring)}
+.actions{display:flex;gap:var(--s2);margin-top:var(--s6)}
+.btn{height:44px;padding:0 var(--s4);border:0;border-radius:var(--r2);background:var(--fill);color:var(--tint);font-size:15px;font-weight:600;white-space:nowrap;transition:background var(--t) var(--ease),transform var(--t) var(--ease)}
+.btn:hover:not(:disabled){background:var(--fill-2)}.btn:active:not(:disabled){transform:scale(.98)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{flex:1;background:var(--accent);color:#fff}.btn.primary:hover:not(:disabled){background:var(--accent-2)}.btn.primary:active:not(:disabled){background:var(--accent-3)}
+.notice{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--r2);font-size:14px;line-height:1.45;background:var(--bad-bg);color:var(--bad)}
+.notice.success{background:var(--ok-bg);color:var(--ok)}.notice.info{background:var(--info-bg);color:var(--info)}
+.linkbtn{flex:none;margin:-8px;padding:var(--s2);border:0;background:none;color:inherit;font-size:inherit;font-weight:600;text-decoration:underline}
+.resultpanel{display:flex;flex-direction:column}.results{display:flex;flex-direction:column;gap:var(--s3);flex:1;min-width:0}
+.empty{flex:1;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s3);padding:var(--s6);border-radius:var(--r2);background:var(--fill);color:var(--text-2);font-size:15px;text-align:center}.empty svg{width:32px;height:32px;color:var(--text-3)}
+.resultbox{padding:var(--s4) var(--s5);border-radius:var(--r2);background:var(--fill)}
+.resultlabel{margin-bottom:var(--s2);font-size:13px;font-weight:600;color:var(--text-2)}
+.resultvalue{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;font:15px/1.65 var(--mono)}.resultbox.primary .resultvalue{font-size:17px;font-weight:500}
+.detail{border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+.detail summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 var(--s4);list-style:none;cursor:pointer;font-size:14px;font-weight:600}.detail summary::-webkit-details-marker{display:none}
+.detail summary::after{content:"";width:7px;height:7px;border:solid var(--text-2);border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translateY(-2px);transition:transform var(--t) var(--ease)}.detail[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.detail-body{padding:0 var(--s4) var(--s1);border-top:1px solid var(--line)}
+.result-mini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:var(--s3);padding:var(--s3) 0;border-bottom:1px solid var(--line)}.result-mini:last-child{border-bottom:0}
+.result-mini>div:first-child{font-size:13px;color:var(--text-2)}.result-mini>div:last-child{font:13px/1.55 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;tab-size:4}
+.resultbuttons{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s6)}.resultbuttons .btn{flex:1 1 auto}
+.matrixwrap{overflow-x:auto;padding-bottom:var(--s1)}.matrixgrid{display:grid;gap:var(--s2);width:max-content}
+.matrixgrid input{width:49px;height:44px;padding:0;text-align:center;font:16px var(--mono);color:var(--text);background:var(--fill);border:1px solid transparent;border-radius:var(--r1);outline:0}.matrixgrid input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+.playgrid{display:grid;grid-template-columns:repeat(5,40px);gap:var(--s1);width:max-content;padding:var(--s2);border-radius:var(--r2);background:var(--fill)}
+.playgrid span{width:40px;height:40px;display:grid;place-items:center;border-radius:8px;background:var(--card);font:600 15px var(--mono)}
+.matrix-placeholder{padding:var(--s4);border-radius:var(--r2);background:var(--fill);color:var(--text-2);font-size:14px}
+.des-code{min-height:96px;max-height:160px;font:500 16px/1.6 var(--mono);letter-spacing:.03em}
+.hidden{display:none!important}
+@media(max-width:900px){.bar-in{flex-wrap:wrap;gap:var(--s1);padding:var(--s2) var(--s4)}.tabs{flex:1 1 100%}.page{padding:var(--s6) var(--s4) 48px}h1{margin-bottom:var(--s6)}.workspace{grid-template-columns:1fr}.panel{padding:var(--s6)}}
+@media(pointer:coarse){.tab{height:44px}}
+@media(max-width:380px){.row{grid-template-columns:1fr}.result-mini{grid-template-columns:1fr;gap:var(--s1)}.actions .btn{padding:0 var(--s3)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.viz{padding:var(--s4);border-radius:var(--r2);background:var(--fill)}.vizt{margin-bottom:var(--s2);font-size:13px;font-weight:600;color:var(--text-2)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.results>*{animation:rise .28s var(--ease) both}.results>*:nth-child(2){animation-delay:.05s}.results>*:nth-child(3){animation-delay:.1s}.btn#example{flex:none}
+@media(max-width:520px){.actions{flex-wrap:wrap}.actions .btn.primary{flex:1 1 100%}.actions .btn{flex:1}.panel{padding:var(--s5)}}
+.vz{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:4px}.vc{display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:8px;background:var(--card);font:600 13px/1.5 var(--mono)}.vc b{color:var(--text-2);font-weight:600}.vc i{font-style:normal;color:var(--text)}.vc.hit{background:var(--accent)}.vc.hit b,.vc.hit i{color:#fff}
+h1{font-size:clamp(28px,4vw,36px)!important;margin-bottom:var(--s5)!important}.page{padding-top:var(--s6)!important;padding-bottom:var(--s8)!important}.panel{padding:var(--s6)}.panel-title{margin-bottom:var(--s4)}.field{margin-bottom:var(--s4)}textarea{min-height:96px}.empty{min-height:140px}
+@media(min-width:901px){.workspace{align-items:start}.resultpanel{position:sticky;top:64px;max-height:calc(100vh - 84px)}.results{overflow:auto;min-height:0;flex:1 1 auto}.resultbuttons{margin-top:var(--s4)}}
+@media(max-width:900px){.results{flex:none}.resultbuttons{margin-top:var(--s4)}.workspace{gap:var(--s3)}}
+.app{display:block}.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}.topnote{font-size:13px;color:var(--text-2)}
+.menu{display:flex;align-items:center;gap:10px;height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--text);color:var(--bg);font-size:16px;font-weight:600}.menu::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+.side{display:none;position:fixed;z-index:15;left:0;right:0;top:calc(61px + env(safe-area-inset-top));bottom:0;overflow:auto;padding:16px;background:var(--bg)}body.menu-open .side{display:block}.side .brand,.side-note{display:none}
+.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;overflow:visible}
+.tab{display:flex;align-items:center;gap:10px;height:auto;min-height:56px;padding:8px 12px;border-radius:14px;text-align:left;white-space:normal;background:var(--card);color:var(--text)}.tab:hover{background:var(--fill)}
+.tab .n{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--fill);font-size:13px;font-weight:700}.tab .tt{display:flex;flex-direction:column;min-width:0}.tab b{font-size:15px}.tab small{font-size:12px;line-height:1.3;color:var(--text-2);font-weight:400}
+.tab[aria-selected=true]{background:var(--accent);color:#fff}.tab[aria-selected=true] small{color:rgba(255,255,255,.85)}.tab[aria-selected=true] .n{background:rgba(255,255,255,.22)}
+.main{max-width:1100px;margin:0 auto;padding:16px 16px 48px;outline:0}.mhead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:var(--s4)}.mhead h1{margin:0!important}.sub{margin:4px 0 0;font-size:15px;color:var(--text-2)}.tools{display:flex;gap:8px}.btn.dice{background:var(--accent);color:#fff}.btn.dice:hover:not(:disabled){background:var(--accent-2)}
+.resultbox.primary{background:var(--accent);color:#fff}.resultbox.primary .resultlabel{color:rgba(255,255,255,.8)}.resultbox.primary .resultvalue{font-size:20px;font-weight:600;max-height:240px}.results>*{animation:none!important}
+.notice.hint{background:var(--fill);color:var(--text-2)}
+@media(max-width:600px){.tools{width:100%}.tools .btn{flex:1}}
+@media(min-width:901px) and (max-width:959px){.workspace{grid-template-columns:1fr}.resultpanel{position:static;max-height:none}}
+@media(min-width:960px){.app{display:grid;grid-template-columns:280px minmax(0,1fr);height:100dvh}body{overflow:hidden}.top{display:none}.side{display:flex;flex-direction:column;gap:16px;position:static;padding:24px 16px;border-right:1px solid var(--line);overflow:auto}.side .brand{display:flex;align-items:center;gap:8px;padding:0 8px;font-size:19px;font-weight:700}.side .brand svg{width:22px;height:22px}.side-note{display:block;margin:auto 0 0;padding:0 8px;font-size:13px;color:var(--text-2)}.tabs{display:flex;flex-direction:column;gap:2px}.tab{background:transparent}.main{overflow:auto;max-width:none;margin:0;padding:28px 32px 40px}.workspace{grid-template-columns:minmax(320px,5fr) minmax(0,6fr);align-items:start}.resultpanel{position:sticky;top:0;max-height:calc(100dvh - 150px)}}
+.tabs{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}.tab{min-height:44px;padding:0 14px;border-radius:12px;font-size:15px;font-weight:500}
+@media(min-width:960px){.app{grid-template-columns:200px minmax(0,1fr)}.side{padding:24px 12px;gap:12px}.tabs{gap:2px}.tab{min-height:40px;font-size:15px}.tab[aria-selected=true]{font-weight:600}}
+
+/* Nội dung dài và bố cục theo chiều rộng khả dụng */
+.mhead > div, .tools, .top, .menu, .menu span, .status, .headrow > *,
+.resultbox, .result-mini > div, .notice > *, .tab, .viz { min-width: 0; }
+.mhead, .tab, .menu, .field, .resultlabel, .headrow, .notice, .filebox span, .viz {
+  overflow-wrap: anywhere;
+}
+.tab { padding-block: 6px; }
+.menu { height: auto; min-height: 44px; padding-block: 6px; text-align: left; }
+.menu::after, .detail summary::after { flex-shrink: 0; }
+.side { top: 0; padding-top: calc(77px + env(safe-area-inset-top)); }
+.tabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
+.panel { padding: clamp(14px, 3vw, 24px); }
+#controls { container-type: inline-size; }
+.row, .segment { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 380px) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 310px) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+}
+.field textarea {
+  display: block;
+  field-sizing: content;
+  max-height: 19rem;
+  overflow-wrap: anywhere;
+  scrollbar-gutter: stable;
+}
+.field textarea.input {
+  height: auto;
+  min-height: 44px;
+  max-height: 10rem;
+  padding: 10px var(--s3);
+  line-height: 1.45;
+}
+@supports not (field-sizing: content) {
+  .field textarea.input { min-height: 64px; }
+}
+.filebox { flex-wrap: wrap; }
+.filebox span {
+  flex: 1 1 11rem;
+  overflow: visible;
+  white-space: normal;
+}
+.tools { flex-wrap: wrap; }
+.btn, .segment button {
+  height: auto;
+  min-height: 44px;
+  min-width: 0;
+  padding-block: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.resultpanel { position: static; max-height: none; }
+.results { flex: none; overflow: visible; }
+.headrow { flex-wrap: wrap; }
+.resultbox { padding: clamp(12px, 3vw, 20px); }
+.resultvalue, .resultbox.primary .resultvalue {
+  font-size: clamp(14px, 2vw, 17px);
+  max-height: 15rem;
+}
+.resultvalue.expanded { max-height: none; overflow: visible; }
+.resultvalue:focus-visible { outline-color: currentColor; }
+.result-toggle {
+  margin-top: 8px;
+  min-height: 36px;
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: var(--r1);
+  color: inherit;
+  font-size: 13px;
+}
+.detail summary { gap: var(--s3); padding-block: 8px; }
+.result-mini { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+.playgrid { width: min(100%, 232px); grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.playgrid span { width: auto; }
+@media (max-width: 959px) {
+  .top { scroll-margin-top: 0; }
+  .results { scroll-margin-top: 78px; }
+}
+@media (min-width: 960px) {
+  .side { padding: 24px 12px; }
+  .app { grid-template-columns: clamp(166px, 17vw, 220px) minmax(0, 1fr); }
+  .main { padding-inline: clamp(18px, 2.5vw, 36px); }
+  .workspace { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" id="side"><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Mật mã</span></div><nav class="tabs" id="nav" role="tablist" aria-label="Thuật toán"></nav></aside>
+<div class="top"><button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side"><span id="curname">Caesar</span></button></div>
+<main class="main" id="panel" role="tabpanel">
+<header class="mhead"><div><h1 id="title">Caesar</h1><p class="sub" id="sub"></p></div><div class="tools"><button class="btn dice" id="example" type="button">Ví dụ ngẫu nhiên</button><button class="btn" id="clear" type="button">Xóa</button></div></header>
+<div class="workspace"><section class="panel" aria-labelledby="formtitle"><h2 class="panel-title" id="formtitle">Đề bài</h2><div id="controls"></div><div id="notice" role="status" aria-live="polite"></div><button class="btn primary hidden" id="run" type="button">Tính</button></section>
+<section class="panel resultpanel" aria-labelledby="restitle"><div class="headrow"><h2 class="panel-title" id="restitle">Kết quả</h2><span class="status" id="status">Chưa tính</span></div><div class="results" id="results"></div><div class="resultbuttons"><button class="btn" id="copy" disabled>Sao chép</button><button class="btn" id="download" disabled>Tải .txt</button><button class="btn" id="reverse" disabled>Giải mã kết quả</button></div></section></div>
+</main></div>
+<script>
+'use strict';
+/* #####################################################################
+ *  PHẦN 1 · THUẬT TOÁN MẬT MÃ  (hàm thuần, không đụng tới giao diện)
+ *  9 thuật toán, mỗi cái có hàm MÃ HÓA và GIẢI MÃ riêng:
+ *    Caesar · Vigenère · Affine · Playfair · Hill · Mã hóa hàng (hang)
+ *    DES · RSA · Diffie–Hellman
+ *  Muốn xem thuật toán: chỉ cần đọc PHẦN 1 này.
+ * ##################################################################### */
+
+/* ---------- HÀM TIỆN ÍCH CHUNG ---------- */
+
+// Phép mod luôn cho kết quả không âm (JS: -1 % 26 = -1, còn ở đây = 25)
+const mod = (n, m) => ((n % m) + m) % m;
+
+// Ước chung lớn nhất (Euclid)
+function ucln(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) [a, b] = [b, a % b];
+  return a;
+}
+
+// Nghịch đảo của a theo mod m (Euclid mở rộng); không có thì trả null
+function nghichDaoMod(a, m) {
+  a = mod(a, m);
+  let [t, nt, r, nr] = [0, 1, m, a];
+  while (nr !== 0) {
+    const q = Math.floor(r / nr);
+    [t, nt] = [nt, t - q * nt];
+    [r, nr] = [nr, r - q * nr];
+  }
+  return r === 1 ? mod(t, m) : null;
+}
+
+const laChuCai = c => /^[A-Za-z]$/.test(c);
+const chiGiuAZ = s => s.toUpperCase().replace(/[^A-Z]/g, ''); // giữ lại A–Z, viết hoa
+const coSoChu = c => (c >= 'a' && c <= 'z' ? 97 : 65);         // mã ASCII của 'a' hoặc 'A'
+const baoLoi = msg => { throw new Error(msg); };
+
+// Dịch từng chữ cái bằng hàm f(x) với x = 0..25; giữ nguyên hoa/thường và ký tự khác
+function dichChuCai(text, f) {
+  let i = 0; // i = thứ tự chữ cái (dùng cho Vigenère)
+  return [...text].map(c => {
+    if (!laChuCai(c)) return c;
+    const base = coSoChu(c);
+    return String.fromCharCode(base + mod(f(c.charCodeAt(0) - base, i++), 26));
+  }).join('');
+}
+
+
+/* =====================================================================
+ * 1. CAESAR – dịch mỗi chữ cái đi k vị trí
+ *    Mã hóa: C = (P + k) mod 26      Giải mã: P = (C − k) mod 26
+ * ===================================================================== */
+function caesarMaHoa(plain, k) {
+  return dichChuCai(plain, x => x + k);
+}
+function caesarGiaiMa(cipher, k) {
+  return dichChuCai(cipher, x => x - k);
+}
+
+
+/* =====================================================================
+ * 2. VIGENÈRE – Caesar nhiều khóa, mỗi chữ dịch theo 1 chữ của từ khóa
+ *    Mã hóa: C = (P + K) mod 26      Giải mã: P = (C − K) mod 26
+ *    (từ khóa được viết lặp lại cho đủ độ dài bản rõ)
+ * ===================================================================== */
+function vigenereKhoa(key) {
+  if (!/^[A-Za-z]+$/.test(key)) baoLoi('Từ khóa chỉ gồm chữ cái A–Z, không có dấu cách hay chữ có dấu.');
+  return key.toUpperCase();
+}
+function vigenereMaHoa(plain, key) {
+  const K = vigenereKhoa(key);
+  return dichChuCai(plain, (x, i) => x + (K.charCodeAt(i % K.length) - 65));
+}
+function vigenereGiaiMa(cipher, key) {
+  const K = vigenereKhoa(key);
+  return dichChuCai(cipher, (x, i) => x - (K.charCodeAt(i % K.length) - 65));
+}
+
+
+/* =====================================================================
+ * 3. AFFINE – nhân rồi cộng
+ *    Mã hóa: C = (a·P + b) mod 26   Giải mã: P = a⁻¹·(C − b) mod 26
+ *    Điều kiện: UCLN(a, 26) = 1 để a có nghịch đảo
+ * ===================================================================== */
+function affineKiemTra(a) {
+  if (ucln(a, 26) !== 1) baoLoi('a không có nghịch đảo mod 26, cần UCLN(a, 26) = 1. Các giá trị a dùng được: 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25.');
+}
+function affineMaHoa(plain, a, b) {
+  affineKiemTra(a);
+  return dichChuCai(plain, x => a * x + b);
+}
+function affineGiaiMa(cipher, a, b) {
+  affineKiemTra(a);
+  const inv = nghichDaoMod(a, 26); // a⁻¹ mod 26
+  return dichChuCai(cipher, y => inv * (y - b));
+}
+
+
+/* =====================================================================
+ * 4. PLAYFAIR – mã hóa từng cặp chữ bằng ma trận khóa 5×5 (J gộp vào I)
+ *    Cùng hàng : lấy chữ bên phải (giải mã: bên trái)
+ *    Cùng cột  : lấy chữ bên dưới (giải mã: bên trên)
+ *    Khác hàng/cột: lấy 2 góc còn lại của hình chữ nhật (giống nhau 2 chiều)
+ * ===================================================================== */
+
+// Dựng ma trận 5×5: từ khóa (bỏ chữ trùng) rồi đến các chữ còn lại
+function playfairMaTran(key) {
+  const k = chiGiuAZ(key).replace(/J/g, 'I');
+  if (!k) baoLoi('Từ khóa phải có ít nhất một chữ cái A–Z.');
+  let chars = '';
+  for (const c of k + 'ABCDEFGHIKLMNOPQRSTUVWXYZ') if (!chars.includes(c)) chars += c;
+  const matrix = Array.from({ length: 5 }, (_, i) => chars.slice(i * 5, i * 5 + 5).split(''));
+  const pos = {}; // pos['A'] = [hàng, cột]
+  matrix.forEach((row, i) => row.forEach((c, j) => (pos[c] = [i, j])));
+  return { matrix, pos };
+}
+
+// Tách bản rõ thành các cặp; chữ lặp hoặc lẻ cuối thì chèn X (nếu chữ đó là X thì chèn Q)
+function playfairTachCap(plain) {
+  const s = chiGiuAZ(plain).replace(/J/g, 'I');
+  const pairs = [];
+  for (let i = 0; i < s.length;) {
+    const a = s[i], b = s[i + 1];
+    if (!b || a === b) { pairs.push(a + (a === 'X' ? 'Q' : 'X')); i++; }
+    else { pairs.push(a + b); i += 2; }
+  }
+  return pairs;
+}
+
+// Biến đổi 1 cặp; dir = +1 (mã hóa) hoặc −1 (giải mã)
+function playfairXuLyCap(a, b, { matrix, pos }, dir) {
+  const [r1, c1] = pos[a], [r2, c2] = pos[b];
+  if (r1 === r2) return matrix[r1][mod(c1 + dir, 5)] + matrix[r2][mod(c2 + dir, 5)]; // cùng hàng
+  if (c1 === c2) return matrix[mod(r1 + dir, 5)][c1] + matrix[mod(r2 + dir, 5)][c2]; // cùng cột
+  return matrix[r1][c2] + matrix[r2][c1];                                             // hình chữ nhật
+}
+
+function playfairMaHoa(plain, key) {
+  const m = playfairMaTran(key);
+  return playfairTachCap(plain).map(p => playfairXuLyCap(p[0], p[1], m, +1)).join('');
+}
+function playfairGiaiMa(cipher, key) {
+  const m = playfairMaTran(key);
+  const s = chiGiuAZ(cipher).replace(/J/g, 'I');
+  if (s.length % 2) baoLoi('Bản mã phải có số chữ cái chẵn.');
+  return (s.match(/.{2}/g) || []).map(p => playfairXuLyCap(p[0], p[1], m, -1)).join(''); // X/Q đệm vẫn còn
+}
+
+
+/* =====================================================================
+ * 5. HILL – nhân vector hàng với ma trận khóa K (n×n) theo mod 26
+ *    Mã hóa: C = P·K mod 26         Giải mã: P = C·K⁻¹ mod 26
+ *    K phải khả nghịch mod 26 (định thức nguyên tố cùng nhau với 26)
+ * ===================================================================== */
+
+// Định thức theo mod 26 (khai triển Laplace theo hàng đầu)
+function dinhThucMod26(M) {
+  const n = M.length;
+  if (n === 1) return mod(M[0][0], 26);
+  let d = 0;
+  for (let c = 0; c < n; c++) {
+    const minor = M.slice(1).map(r => r.filter((_, j) => j !== c));
+    d += (c % 2 ? -1 : 1) * M[0][c] * dinhThucMod26(minor);
+  }
+  return mod(d, 26);
+}
+
+// Ma trận nghịch đảo mod 26: K⁻¹ = det⁻¹ · adj(K)
+function hillMaTranNghichDao(K) {
+  const n = K.length;
+  const invDet = nghichDaoMod(dinhThucMod26(K), 26);
+  if (invDet === null) baoLoi('Ma trận khóa không có nghịch đảo mod 26 (định thức phải nguyên tố cùng nhau với 26). Hãy đổi ma trận khác.');
+  const inv = Array.from({ length: n }, () => Array(n).fill(0));
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const minor = K.filter((_, r) => r !== j).map(r => r.filter((_, c) => c !== i)); // bỏ hàng j, cột i
+    const cof = ((i + j) % 2 ? -1 : 1) * dinhThucMod26(minor);
+    inv[i][j] = mod(invDet * cof, 26);
+  }
+  return inv;
+}
+
+// Nhân từng khối n chữ cái với ma trận M (dùng chung cho mã hóa và giải mã)
+function hillNhanKhoi(text, M) {
+  const n = M.length;
+  let out = '';
+  for (let k = 0; k < text.length; k += n) {
+    const block = [...text.slice(k, k + n)].map(c => c.charCodeAt(0) - 65);
+    for (let col = 0; col < n; col++) {
+      let sum = 0;
+      for (let row = 0; row < n; row++) sum += block[row] * M[row][col];
+      out += String.fromCharCode(65 + mod(sum, 26));
+    }
+  }
+  return out;
+}
+
+function hillMaHoa(plain, K) {
+  const n = K.length, P = chiGiuAZ(plain);
+  if (!P) baoLoi('Cần có ít nhất một chữ cái A–Z.');
+  hillMaTranNghichDao(K); // chỉ để kiểm tra K khả nghịch
+  const padded = P + 'X'.repeat(mod(-P.length, n)); // đệm X cho đủ khối
+  return hillNhanKhoi(padded, K.map(r => r.map(x => mod(x, 26))));
+}
+function hillGiaiMa(cipher, K) {
+  const n = K.length, C = chiGiuAZ(cipher);
+  if (C.length % n) baoLoi(`Số chữ của bản mã phải chia hết cho ${n}.`);
+  return hillNhanKhoi(C, hillMaTranNghichDao(K.map(r => r.map(x => mod(x, 26))))); // X đệm vẫn còn
+}
+
+
+/* =====================================================================
+ * 6. MÃ HÓA HÀNG (hoán vị cột)
+ *    Viết bản rõ theo từng hàng vào bảng n cột, rồi đọc theo từng cột
+ *    theo thứ tự số của khóa (1 → n). Ví dụ khóa 3142.
+ * ===================================================================== */
+function hangKhoa(key) {
+  const t = String(key).trim();
+  if (!/^[1-9]{2,9}$/.test(t)) baoLoi('Khóa phải gồm 2–9 chữ số từ 1 đến 9, không trùng nhau, ví dụ 3142.');
+  const a = [...t].map(Number), n = a.length;
+  if ([...a].sort((x, y) => x - y).join('') !== Array.from({ length: n }, (_, i) => i + 1).join(''))
+    baoLoi(`Khóa phải là hoán vị của 1…${n}.`);
+  return a;
+}
+
+function hangMaHoa(plain, key, filler = 'X') {
+  const nums = hangKhoa(key), n = nums.length;
+  const P = chiGiuAZ(plain);
+  if (!P) baoLoi('Cần có ít nhất một chữ cái A–Z.');
+  const data = P + filler.toUpperCase().repeat(mod(-P.length, n)); // đệm cho đủ hàng
+  const rows = data.length / n;
+  let out = '';
+  for (let num = 1; num <= n; num++) {     // đọc cột theo thứ tự nhãn 1 → n
+    const col = nums.indexOf(num);
+    for (let r = 0; r < rows; r++) out += data[r * n + col];
+  }
+  return out;
+}
+
+function hangGiaiMa(cipher, key) {
+  const nums = hangKhoa(key), n = nums.length;
+  const C = chiGiuAZ(cipher);
+  if (C.length % n) baoLoi(`Số chữ cái của bản mã phải chia hết cho ${n}.`);
+  const rows = C.length / n;
+  const grid = Array.from({ length: rows }, () => Array(n));
+  let at = 0;
+  for (let num = 1; num <= n; num++) {     // điền lại từng cột theo thứ tự nhãn
+    const col = nums.indexOf(num);
+    for (let r = 0; r < rows; r++) grid[r][col] = C[at++];
+  }
+  return grid.flat().join('');             // đọc theo hàng (chữ đệm cuối vẫn còn)
+}
+
+
+/* =====================================================================
+ * 7. DES – mã khối 64 bit, khóa 64 bit (56 bit hiệu dụng), 16 vòng Feistel
+ *    Mã hóa và giải mã dùng CÙNG cấu trúc, chỉ khác thứ tự 16 khóa con:
+ *    mã hóa dùng K1…K16, giải mã dùng K16…K1.
+ *    Dữ liệu vào/ra: chuỗi HEX 16 ký tự (1 khối 64 bit).
+ * ===================================================================== */
+
+// Hoán vị đầu IP (64 bit)
+const DES_IP = [
+  58,50,42,34,26,18,10,2,
+  60,52,44,36,28,20,12,4,
+  62,54,46,38,30,22,14,6,
+  64,56,48,40,32,24,16,8,
+  57,49,41,33,25,17,9,1,
+  59,51,43,35,27,19,11,3,
+  61,53,45,37,29,21,13,5,
+  63,55,47,39,31,23,15,7
+];
+
+// Hoán vị cuối IP⁻¹ (64 bit)
+const DES_FP = [
+  40,8,48,16,56,24,64,32,
+  39,7,47,15,55,23,63,31,
+  38,6,46,14,54,22,62,30,
+  37,5,45,13,53,21,61,29,
+  36,4,44,12,52,20,60,28,
+  35,3,43,11,51,19,59,27,
+  34,2,42,10,50,18,58,26,
+  33,1,41,9,49,17,57,25
+];
+
+// Mở rộng E: 32 → 48 bit
+const DES_E = [
+  32,1,2,3,4,5,
+  4,5,6,7,8,9,
+  8,9,10,11,12,13,
+  12,13,14,15,16,17,
+  16,17,18,19,20,21,
+  20,21,22,23,24,25,
+  24,25,26,27,28,29,
+  28,29,30,31,32,1
+];
+
+// Hoán vị P sau S-box (32 bit)
+const DES_P = [
+  16,7,20,21,29,12,28,17,
+  1,15,23,26,5,18,31,10,
+  2,8,24,14,32,27,3,9,
+  19,13,30,6,22,11,4,25
+];
+
+// Hoán vị chọn PC-1: 64 → 56 bit
+const DES_PC1 = [
+  57,49,41,33,25,17,9,
+  1,58,50,42,34,26,18,
+  10,2,59,51,43,35,27,
+  19,11,3,60,52,44,36,
+  63,55,47,39,31,23,15,
+  7,62,54,46,38,30,22,
+  14,6,61,53,45,37,29,
+  21,13,5,28,20,12,4
+];
+
+// Hoán vị chọn PC-2: 56 → 48 bit
+const DES_PC2 = [
+  14,17,11,24,1,5,3,28,
+  15,6,21,10,23,19,12,4,
+  26,8,16,7,27,20,13,2,
+  41,52,31,37,47,55,30,40,
+  51,45,33,48,44,49,39,56,
+  34,53,46,42,50,36,29,32
+];
+
+// Số bit dịch vòng trái của C, D ở mỗi vòng
+const DES_SH = [
+  1,1,2,2,2,2,2,2,1,2,2,2,2,2,2,1
+];
+
+// 8 S-box, mỗi S-box 64 giá trị (4 hàng × 16 cột, đọc theo hàng)
+const DES_S = [
+  [ // S1
+    14,4,13,1,2,15,11,8,3,10,6,12,5,9,0,7,
+    0,15,7,4,14,2,13,1,10,6,12,11,9,5,3,8,
+    4,1,14,8,13,6,2,11,15,12,9,7,3,10,5,0,
+    15,12,8,2,4,9,1,7,5,11,3,14,10,0,6,13
+  ],
+  [ // S2
+    15,1,8,14,6,11,3,4,9,7,2,13,12,0,5,10,
+    3,13,4,7,15,2,8,14,12,0,1,10,6,9,11,5,
+    0,14,7,11,10,4,13,1,5,8,12,6,9,3,2,15,
+    13,8,10,1,3,15,4,2,11,6,7,12,0,5,14,9
+  ],
+  [ // S3
+    10,0,9,14,6,3,15,5,1,13,12,7,11,4,2,8,
+    13,7,0,9,3,4,6,10,2,8,5,14,12,11,15,1,
+    13,6,4,9,8,15,3,0,11,1,2,12,5,10,14,7,
+    1,10,13,0,6,9,8,7,4,15,14,3,11,5,2,12
+  ],
+  [ // S4
+    7,13,14,3,0,6,9,10,1,2,8,5,11,12,4,15,
+    13,8,11,5,6,15,0,3,4,7,2,12,1,10,14,9,
+    10,6,9,0,12,11,7,13,15,1,3,14,5,2,8,4,
+    3,15,0,6,10,1,13,8,9,4,5,11,12,7,2,14
+  ],
+  [ // S5
+    2,12,4,1,7,10,11,6,8,5,3,15,13,0,14,9,
+    14,11,2,12,4,7,13,1,5,0,15,10,3,9,8,6,
+    4,2,1,11,10,13,7,8,15,9,12,5,6,3,0,14,
+    11,8,12,7,1,14,2,13,6,15,0,9,10,4,5,3
+  ],
+  [ // S6
+    12,1,10,15,9,2,6,8,0,13,3,4,14,7,5,11,
+    10,15,4,2,7,12,9,5,6,1,13,14,0,11,3,8,
+    9,14,15,5,2,8,12,3,7,0,4,10,1,13,11,6,
+    4,3,2,12,9,5,15,10,11,14,1,7,6,0,8,13
+  ],
+  [ // S7
+    4,11,2,14,15,0,8,13,3,12,9,7,5,10,6,1,
+    13,0,11,7,4,9,1,10,14,3,5,12,2,15,8,6,
+    1,4,11,13,12,3,7,14,10,15,6,8,0,5,9,2,
+    6,11,13,8,1,4,10,7,9,5,0,15,14,2,3,12
+  ],
+  [ // S8
+    13,2,8,4,6,15,11,1,10,9,3,14,5,0,12,7,
+    1,15,13,8,10,3,7,4,12,5,6,11,0,14,9,2,
+    7,11,4,1,9,12,14,2,0,6,10,13,15,3,5,8,
+    2,1,14,7,4,10,8,13,15,12,9,0,3,5,6,11
+  ]
+];
+
+// ----- Tiện ích bit cho DES (chuỗi '0'/'1' cho dễ nhìn) -----
+const hexSangBit = h => [...h].map(c => parseInt(c, 16).toString(2).padStart(4, '0')).join('');
+const bitSangHex = b => b.match(/.{4}/g).map(x => parseInt(x, 2).toString(16).toUpperCase()).join('');
+const hoanVi = (bits, table) => table.map(i => bits[i - 1]).join(''); // hoán vị theo bảng
+const xorBit = (a, b) => [...a].map((x, i) => (x === b[i] ? '0' : '1')).join('');
+
+function desKiemTraHex(h, label) {
+  const t = String(h).replace(/\s+/g, '').replace(/^0x/i, '').toUpperCase();
+  if (!/^[0-9A-F]{16}$/.test(t)) baoLoi(`${label} cần đúng 16 ký tự HEX (64 bit).`);
+  return t;
+}
+
+// Sinh 16 khóa con 48 bit từ khóa 64 bit
+function desKhoaCon(keyHex) {
+  const k = hoanVi(hexSangBit(desKiemTraHex(keyHex, 'Khóa')), DES_PC1); // PC-1 → 56 bit
+  let c = k.slice(0, 28), d = k.slice(28);                            // chia C0, D0
+  return DES_SH.map(n => {
+    c = c.slice(n) + c.slice(0, n);                                   // dịch vòng trái
+    d = d.slice(n) + d.slice(0, n);
+    return hoanVi(c + d, DES_PC2);                                   // PC-2 → 48 bit
+  });
+}
+
+// Hàm F của vòng Feistel: F(R, K) = P( S( E(R) XOR K ) )
+function desHamF(r, k) {
+  const x = xorBit(hoanVi(r, DES_E), k);                            // mở rộng 32→48 rồi XOR khóa
+  let out = '';
+  for (let i = 0; i < 8; i++) {                                       // 8 S-box, mỗi cái 6 bit → 4 bit
+    const b = x.slice(i * 6, i * 6 + 6);
+    const row = parseInt(b[0] + b[5], 2);                             // hàng = bit đầu + bit cuối
+    const col = parseInt(b.slice(1, 5), 2);                           // cột = 4 bit giữa
+    out += DES_S[i][row * 16 + col].toString(2).padStart(4, '0');
+  }
+  return hoanVi(out, DES_P);
+}
+
+// Lõi DES: IP → 16 vòng → đảo nửa → IP⁻¹ (keys quyết định mã hóa hay giải mã)
+function desLoi(blockHex, keys) {
+  const x = hoanVi(hexSangBit(desKiemTraHex(blockHex, 'Khối dữ liệu')), DES_IP);
+  let L = x.slice(0, 32), R = x.slice(32);
+  for (const k of keys) [L, R] = [R, xorBit(L, desHamF(R, k))];         // Lᵢ = Rᵢ₋₁ ; Rᵢ = Lᵢ₋₁ ⊕ F(Rᵢ₋₁, Kᵢ)
+  return bitSangHex(hoanVi(R + L, DES_FP));                           // đảo nửa rồi IP⁻¹
+}
+
+function desMaHoaKhoi(plainHex, keyHex) {
+  return desLoi(plainHex, desKhoaCon(keyHex));                       // K1 → K16
+}
+function desGiaiMaKhoi(cipherHex, keyHex) {
+  return desLoi(cipherHex, desKhoaCon(keyHex).reverse());            // K16 → K1
+}
+
+
+/* =====================================================================
+ * 8. RSA – dùng số nguyên lớn (BigInt), chỉ để học (không padding)
+ *    Tạo khóa: n = p·q, φ = (p−1)(q−1), chọn e nguyên tố cùng φ, d = e⁻¹ mod φ
+ *    Mã hóa:  C = M^e mod n         Giải mã:  M = C^d mod n
+ *    Ký số:   S = M^d mod n         Kiểm tra: M == S^e mod n
+ * ===================================================================== */
+
+// Lũy thừa modulo nhanh (bình phương liên tiếp): a^e mod n
+function luyThuaMod(a, e, n) {
+  let r = 1n; a %= n;
+  while (e > 0n) {
+    if (e & 1n) r = (r * a) % n;
+    a = (a * a) % n;
+    e >>= 1n;
+  }
+  return r;
+}
+
+// Nghịch đảo modulo cho BigInt (Euclid mở rộng)
+function nghichDaoModBig(a, m) {
+  let [oldR, r, oldT, t] = [m, a, 0n, 1n];
+  while (r) {
+    const q = oldR / r;
+    [oldR, r] = [r, oldR - q * r];
+    [oldT, t] = [t, oldT - q * t];
+  }
+  if (oldR !== 1n) baoLoi('e không có nghịch đảo mod φ(n).');
+  return ((oldT % m) + m) % m;
+}
+
+const uclnBig = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
+
+// Tạo khóa: trả về { n, phi, e, d } — khóa công khai (e, n), khóa riêng (d, n)
+function rsaTaoKhoa(p, q, e) {
+  [p, q, e] = [BigInt(p), BigInt(q), BigInt(e)];
+  if (p === q) baoLoi('p và q phải khác nhau.');
+  const n = p * q, phi = (p - 1n) * (q - 1n);
+  if (uclnBig(e, phi) !== 1n) baoLoi('e phải nguyên tố cùng nhau với φ(n).');
+  return { n, phi, e, d: nghichDaoModBig(e, phi) };
+}
+
+function rsaMaHoa(M, e, n) {                // C = M^e mod n
+  return luyThuaMod(BigInt(M), BigInt(e), BigInt(n));
+}
+function rsaGiaiMa(C, d, n) {                // M = C^d mod n
+  return luyThuaMod(BigInt(C), BigInt(d), BigInt(n));
+}
+function rsaKy(M, d, n) {                   // S = M^d mod n (ký bằng khóa riêng)
+  return luyThuaMod(BigInt(M), BigInt(d), BigInt(n));
+}
+function rsaKiemTra(M, S, e, n) {              // hợp lệ nếu S^e mod n == M
+  return luyThuaMod(BigInt(S), BigInt(e), BigInt(n)) === BigInt(M);
+}
+
+
+/* =====================================================================
+ * 9. DIFFIE–HELLMAN – trao đổi khóa (KHÔNG mã hóa dữ liệu)
+ *    Công khai: số nguyên tố q và α.
+ *    A: YA = α^xA mod q      B: YB = α^xB mod q      (gửi YA, YB cho nhau)
+ *    A tính K = YB^xA mod q  B tính K = YA^xB mod q  → hai bên ra cùng K
+ * ===================================================================== */
+function dhKhoaCongKhai(alpha, x, q) {           // khóa công khai Y = α^x mod q
+  return luyThuaMod(BigInt(alpha), BigInt(x), BigInt(q));
+}
+function dhKhoaChung(Y, x, q) {               // khóa bí mật chung K = Y^x mod q
+  return luyThuaMod(BigInt(Y), BigInt(x), BigInt(q));
+}
+
+
+
+/* #####################################################################
+ *  PHẦN 2 · GIAO DIỆN  (form, tab, kết quả, nút bấm)
+ *  Không chứa công thức mật mã; các hàm ở PHẦN 3 sẽ gọi PHẦN 1.
+ * ##################################################################### */
+// Tên viết tắt cho giao diện dùng lại hàm của PHẦN 1
+const invalid=baoLoi,letter=laChuCai,abc=chiGiuAZ;
+
+const $=id=>document.getElementById(id);
+const ESC=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const META=[
+{id:'caesar',name:'Caesar'},
+{id:'vigenere',name:'Vigenère'},
+{id:'affine',name:'Affine'},
+{id:'playfair',name:'Playfair'},
+{id:'hill',name:'Hill'},
+{id:'row',name:'Mã hóa hàng'},
+{id:'des',name:'DES'},
+{id:'rsa',name:'RSA'},
+{id:'dh',name:'Diffie–Hellman'}
+];
+const DESC={caesar:'Dịch mỗi chữ cái đi k bước trong bảng chữ cái',vigenere:'Dịch theo từ khóa lặp lại nhiều lần',affine:'Công thức C = a·P + b (mod 26)',playfair:'Mã hóa từng cặp chữ trên bảng 5×5',hill:'Nhân từng khối chữ với ma trận khóa',row:'Viết bản rõ theo hàng, đọc theo cột',des:'Mã khối 64 bit, 16 vòng Feistel',rsa:'Khóa công khai (e, n), khóa riêng (d, n)',dh:'Hai bên cùng tạo một khóa bí mật chung'};
+const DEFAULTS={
+caesar:{op:'encrypt',text:'HELLO WORLD',shift:'3'},
+vigenere:{op:'encrypt',text:'ATTACKATDAWN',key:'LEMON'},
+affine:{op:'encrypt',text:'AFFINECIPHER',a:'5',b:'8'},
+playfair:{op:'encrypt',text:'INSTRUMENTS',key:'MONARCHY'},
+hill:{op:'encrypt',text:'HELP',size:'2',matrix:['3','3','2','5']},
+row:{op:'encrypt',text:'ATTACKATDAWN',key:'3142',filler:'X'},
+des:{op:'encrypt',format:'text',text:'Xin chào DES!',key:'12345678',keyfmt:'utf8'},
+rsa:{rsaaction:'encrypt',rsasource:'derive',p:'17',q:'11',e:'7',n:'187',publicE:'7',d:'23',message:'88',cipher:'11',signature:'11'},
+dh:{q:'17',alpha:'4',xa:'11',xb:'5'}
+};
+function emptyValues(id){
+ const v=structuredClone(DEFAULTS[id]);
+ for(const key of Object.keys(v)){
+  if(['op','size','rsaaction','rsasource','format','keyfmt'].includes(key))continue;
+  if(key==='matrix'){v.matrix=Array.from({length:Number(v.size)**2},()=>'');continue}
+  v[key]='';
+ }
+ return v;
+}
+let values=Object.fromEntries(Object.keys(DEFAULTS).map(id=>[id,emptyValues(id)]));
+let active='caesar',primaryResult='',resultFile='result.txt',hasResult=false;
+function integer(s,label,min=-1e9,max=1e9){const t=String(s??'').trim();if(!/^[+-]?\d+$/.test(t))invalid(label+' phải là số nguyên.');const v=Number(t);if(!Number.isSafeInteger(v)||v<min||v>max)invalid(label+' phải nằm trong ['+min+', '+max+'].');return v}
+function field(id,label,help='',opts={}){
+ const v=values[active][id]??'';
+ const tag=opts.select?`<select id="f-${id}" data-field="${id}">${opts.select.map(([val,text])=>`<option value="${ESC(val)}"${val===v?' selected':''}>${ESC(text)}</option>`).join('')}</select>`:`<textarea class="input" rows="1" id="f-${id}" data-field="${id}" autocomplete="off" spellcheck="false" placeholder="${ESC(opts.placeholder??(id==='key'?({vigenere:'VD: LEMON',playfair:'VD: MONARCHY',row:'VD: 3142',des:'VD: 12345678'}[active]):null)??EXAMPLES[id]??'Nhập '+label.toLowerCase())}" inputmode="${opts.numeric?'numeric':'text'}">
+${ESC(v)}</textarea>`;
+ return `<div class="field"><label for="f-${id}">${ESC(label)}</label>${tag}${help?`<div class="help">${ESC(help)}</div>`:''}</div>`;
+}
+const EXAMPLES={shift:'VD: 3',key:'VD: LEMON',a:'VD: 5',b:'VD: 8',filler:'X',iv:'Để trống để tự tạo',p:'VD: 17',q:'VD: 11',e:'VD: 7',message:'VD: 88',cipher:'Nhập bản mã',signature:'Nhập chữ ký',n:'VD: 187',d:'VD: 23',xa:'VD: 11',xb:'VD: 5',alpha:'VD: 4',publicE:'VD: 7'};
+function opSegment(){const enc=values[active].op!=='decrypt';return `<div class="segment"><button type="button" class="${enc?'active':''}" data-op="encrypt" aria-pressed="${enc}">Mã hóa</button><button type="button" class="${!enc?'active':''}" data-op="decrypt" aria-pressed="${!enc}">Giải mã</button></div>`}
+function textInput(){return `<div class="field"><label for="f-text">${values[active].op==='decrypt'?'Bản mã':'Bản rõ'}</label><textarea data-field="text" id="f-text" spellcheck="false" placeholder="Nhập ${values[active].op==='decrypt'?'bản mã cần giải mã':'bản rõ cần mã hóa'}...">${ESC(values[active].text)}</textarea></div><div class="filebox"><span id="filename">Chưa chọn tệp</span><label class="filepick" for="fileinput">Chọn tệp .txt</label><input type="file" id="fileinput" accept=".txt,text/plain"></div>`}
+function matrixInputs(){const v=values.hill,n=Number(v.size);let h=`<div class="matrixwrap"><div class="matrixgrid" style="grid-template-columns:repeat(${n},49px)">`;for(let i=0;i<n*n;i++)h+=`<input type="text" inputmode="numeric" data-mat="${i}" aria-label="K${Math.floor(i/n)+1},${i%n+1}" value="${ESC(v.matrix[i]??'0')}">`;return h+'</div></div>'}
+function playfairTable(){const key=values.playfair.key||'',clean=abc(key).replace(/J/g,'I');if(!clean)return '<div class="matrix-placeholder">Nhập từ khóa để tạo ma trận</div>';let chars='';for(const c of clean+'ABCDEFGHIKLMNOPQRSTUVWXYZ')if(!chars.includes(c))chars+=c;return '<div class="playgrid" aria-label="Ma trận khóa Playfair">'+[...chars].map(c=>'<span>'+c+'</span>').join('')+'</div>'}
+function rsaFields(){
+ const v=values.rsa;
+ let h=field('rsaaction','Thao tác','',{select:[['encrypt','Mã hóa'],['decrypt','Giải mã'],['keys','Tạo khóa'],['sign','Ký số'],['verify','Kiểm tra chữ ký']]});
+ if(v.rsaaction!=='keys')h+=field('rsasource','Đề bài cho','',{select:[['derive','Cho p, q, e'],['direct','Cho sẵn n và e/d']]});
+ if(v.rsaaction==='keys'||v.rsasource==='derive')h+=`<div class="row">${field('p','Số nguyên tố p')}${field('q','Số nguyên tố q')}</div>${field('e','Khóa công khai e')}`;
+ else h+=`<div class="row">${field('n','Số n')}${field(['encrypt','verify'].includes(v.rsaaction)?'publicE':'d',['encrypt','verify'].includes(v.rsaaction)?'Khóa công khai e':'Khóa riêng d')}</div>`;
+ if(v.rsaaction!=='keys'){
+  const id=v.rsaaction==='decrypt'?'cipher':'message';
+  h+=field(id,v.rsaaction==='decrypt'?'Bản mã C':'Bản rõ M');
+  if(v.rsaaction==='verify')h+=field('signature','Chữ ký S');
+ }
+ return h;
+}
+function desForm(){
+ const v=values.des,raw=v.format==='hex';
+ const pick=`<div class="field des-format-field"><label>Kiểu dữ liệu</label><div class="segment des-format" role="group" aria-label="Kiểu dữ liệu DES"><button type="button" data-des-format="text" aria-pressed="${!raw}" class="${!raw?'active':''}">Chữ</button><button type="button" data-des-format="hex" aria-pressed="${raw}" class="${raw?'active':''}">Khối HEX 64 bit</button></div></div>`;
+ const inp=raw?`<div class="field"><label for="f-text">${v.op==='decrypt'?'Bản mã C (HEX)':'Bản rõ M (HEX)'}</label><textarea data-field="text" id="f-text" class="des-code" spellcheck="false" placeholder="0123456789ABCDEF">${ESC(v.text)}</textarea><div class="help">1 khối 64 bit = 16 ký tự HEX</div></div>`:textInput();
+ const keyType=raw?'':field('keyfmt','Định dạng khóa','',{select:[['utf8','Chữ · 8 byte'],['hex','HEX · 16 ký tự']]});
+ const keyLabel=raw||v.keyfmt==='hex'?'Khóa K (HEX)':'Khóa K (8 ký tự)';
+ const keyHelp=raw||v.keyfmt==='hex'?'16 ký tự HEX, gồm 0–9 và A–F':'Đúng 8 byte (chữ có dấu chiếm hơn 1 byte)';
+ const keyPlaceholder=raw||v.keyfmt==='hex'?'133457799BBCDFF1':'12345678';
+ return pick+opSegment()+inp+keyType+field('key',keyLabel,keyHelp,{placeholder:keyPlaceholder});
+}
+function formHTML(){
+ let h='';
+ if(active==='rsa')return rsaFields();
+ if(active==='dh')return `<div class="row">${field('q','Số nguyên tố q')}${field('alpha','Số α')}</div><div class="row">${field('xa','Khóa riêng của A (xA)')}${field('xb','Khóa riêng của B (xB)')}</div>`;
+ if(active==='des')return desForm();
+ h=opSegment()+textInput();
+ switch(active){
+ case 'caesar':h+=field('shift','Khóa k (số bước dịch)');break;
+ case 'vigenere':h+=field('key','Từ khóa','Chỉ dùng chữ cái A–Z.');break;
+ case 'affine':h+=`<div class="row">${field('a','Khóa a','a phải nguyên tố cùng nhau với 26, tức UCLN(a, 26) = 1')}${field('b','Khóa b')}</div>`;break;
+ case 'playfair':h+=field('key','Từ khóa');h+='<div class="field"><label>Ma trận khóa 5 × 5</label><div id="pf-table">'+playfairTable()+'</div></div>';break;
+ case 'hill':h+=field('size','Cấp ma trận','',{select:Array.from({length:8},(_,i)=>[String(i+2),`${i+2} × ${i+2}`])});h+='<div class="field"><label>Ma trận khóa K</label>'+matrixInputs()+'</div>';break;
+ case 'row':h+=field('key','Khóa (thứ tự cột)','Hoán vị của 1…n, ví dụ 3142 cho 4 cột, mỗi số dùng đúng một lần');h+=field('filler','Chữ cái điền thêm','Dùng để điền cho đủ hàng cuối nếu bản rõ thiếu');break;
+
+ }
+ return h;
+}
+function clearResult(){primaryResult='';hasResult=false;$('status').textContent='Chưa tính';$('results').innerHTML='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 13h6M9 17h6"/></svg>Kết quả sẽ xuất hiện ở đây</div>';$('copy').disabled=true;$('download').disabled=true;$('reverse').disabled=true}
+function notice(msg,cls='error'){$('notice').innerHTML=msg?`<div class="notice ${cls}">${ESC(msg)}</div>`:''}
+function noticeUndo(msg,restore){$('notice').innerHTML=`<div class="notice info"><span>${ESC(msg)}</span><button type="button" class="linkbtn" id="undo">Hoàn tác</button></div>`;$('undo').onclick=()=>{restore();notice('');live()}}
+function flash(b,t){const o=b.dataset.label||(b.dataset.label=b.textContent);b.textContent=t;clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=o},1600)}
+function saveFields(){for(const el of $('controls').querySelectorAll('[data-field]'))values[active][el.dataset.field]=el.value;for(const el of $('controls').querySelectorAll('[data-mat]'))values.hill.matrix[Number(el.dataset.mat)]=el.value}
+function navBuild(){const nav=$('nav');META.forEach(m=>{const b=document.createElement('button');b.type='button';b.className='tab';b.id='tab-'+m.id;b.dataset.nav=m.id;b.setAttribute('role','tab');b.setAttribute('aria-controls','panel');b.textContent=m.name;b.onclick=()=>select(m.id);nav.append(b)});nav.addEventListener('keydown',e=>{const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1}[e.key],i=META.findIndex(m=>m.id===active);if(!step&&e.key!=='Home'&&e.key!=='End')return;e.preventDefault();select(META[e.key==='Home'?0:e.key==='End'?META.length-1:mod(i+step,META.length)].id,true)})}
+function select(id,focus){if(active!==id){saveFields();active=id;if(isBlank(values[id]))values[id]=makeExample();render();document.body.classList.remove('menu-open');$('menu').setAttribute('aria-expanded','false')}if(focus)$('tab-'+id).focus()}
+function navUpdate(){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;for(const b of $('nav').children){const on=b.dataset.nav===active;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on)b.scrollIntoView({inline:'center',block:'nearest',behavior:calm?'auto':'smooth'})}$('panel').setAttribute('aria-labelledby','tab-'+active)}
+function render(){
+ const m=META.find(x=>x.id===active);
+ navUpdate();
+ $('title').textContent=m.name;$('curname').textContent=m.name;$('sub').textContent=DESC[active];
+ $('formtitle').textContent='Đề bài';
+ $('controls').innerHTML=formHTML();
+ $('run').textContent=active==='rsa'||active==='dh'?'Tính':values[active].op==='decrypt'?'Giải mã':'Mã hóa';
+ $('reverse').classList.toggle('hidden',active==='rsa'||active==='dh');
+ $('reverse').textContent=active==='rsa'||active==='dh'?'Giải mã kết quả':values[active].op==='decrypt'?'Mã hóa lại kết quả':'Giải mã kết quả';
+ $('example').textContent='Ví dụ ngẫu nhiên';
+ notice('');live();
+}
+function resultBox(label, value) {
+ const box = document.createElement('div');
+ box.className = 'resultbox primary';
+
+ const heading = document.createElement('div');
+ heading.className = 'resultlabel';
+ heading.textContent = label;
+
+ const content = document.createElement('div');
+ content.className = 'resultvalue';
+ content.id = 'primary-output';
+ content.textContent = String(value);
+
+ const toggle = document.createElement('button');
+ toggle.type = 'button';
+ toggle.className = 'result-toggle';
+ toggle.hidden = true;
+ toggle.textContent = 'Mở rộng kết quả';
+ toggle.setAttribute('aria-controls', content.id);
+ toggle.setAttribute('aria-expanded', 'false');
+ toggle.addEventListener('click', () => {
+  const expanded = content.classList.toggle('expanded');
+  toggle.textContent = expanded ? 'Thu gọn kết quả' : 'Mở rộng kết quả';
+  toggle.setAttribute('aria-expanded', String(expanded));
+  if (!expanded && toggle.getBoundingClientRect().top < 78) {
+   toggle.scrollIntoView({block: 'center'});
+  }
+ });
+ box.append(heading, content, toggle);
+ return box;
+}
+function syncResultToggle() {
+ const content = $('primary-output');
+ if (!content) return;
+ const toggle = content.nextElementSibling;
+ const expanded = content.classList.contains('expanded');
+ const scrollable = !expanded && content.scrollHeight > content.clientHeight + 1;
+ toggle.hidden = !expanded && !scrollable;
+ if (scrollable) content.tabIndex = 0;
+ else content.removeAttribute('tabindex');
+}
+const resultSize = new ResizeObserver(syncResultToggle);
+resultSize.observe($('results'));
+function showResult(data){
+ const root=$('results');root.replaceChildren();
+ const items=data.items||[];
+ if(!items.length)invalid('Không có kết quả.');
+ root.append(resultBox(items[0][0],items[0][1]));
+ syncResultToggle();
+ if(items.length>1){
+  const details=document.createElement('details');details.className='detail';
+  details.open=true;
+  const summary=document.createElement('summary');summary.textContent='Các bước tính';
+  const content=document.createElement('div');content.className='detail-body';
+  for(const pair of items.slice(1)){
+   const row=document.createElement('div');row.className='result-mini';
+   const label=document.createElement('div');label.textContent=pair[0];
+   const value=document.createElement('div');value.textContent=String(pair[1]);
+   row.append(label,value);content.append(row);
+  }
+  details.append(summary,content);root.append(details);
+ }
+ if(data.viz){const w=document.createElement('div');w.className='viz';w.innerHTML=data.viz;root.append(w)}
+ primaryResult=String(data.primary??items[0][1]);
+ resultFile=`${active}-${values[active].op==='decrypt'?'decrypted':'result'}.txt`;
+ $('status').textContent='Đã tính xong';
+ $('copy').disabled=false;$('download').disabled=false;
+ hasResult=true;$('reverse').disabled=active==='rsa'||active==='dh';
+}
+function ensureText(){const t=values[active].text;if(!t||!t.length)invalid('Hãy nhập nội dung hoặc chọn tệp .txt.');if(t.length>400000)invalid('Nội dung quá dài (tối đa 400.000 ký tự).');return t}
+function asciiLetters(t){if(!/[A-Za-z]/.test(t))invalid('Cần có ít nhất một chữ cái A–Z (chữ có dấu và ký tự khác không được mã hóa).')}
+function pfFormat(original,processed){let out='',idx=0;for(const c of original){if(letter(c))out+=processed[idx++]||'';else out+=c}return out+processed.slice(idx)}
+function matrixResize(n){const arr=values.hill.matrix.slice(),next=Array.from({length:n*n},()=> '0');const old=Math.round(Math.sqrt(arr.length));for(let i=0;i<Math.min(n,old);i++)for(let j=0;j<Math.min(n,old);j++)next[i*n+j]=arr[i*old+j]??'0';values.hill.matrix=next}
+
+/* =====================================================================
+ *  PHẦN 3 · NỐI GIAO DIỆN VỚI THUẬT TOÁN
+ *  Mỗi hàm bên dưới: đọc dữ liệu form → kiểm tra → gọi hàm ở PHẦN 1
+ *  → dựng danh sách kết quả hiển thị. Không chứa công thức mật mã.
+ * ===================================================================== */
+
+function strip(map,used,dec){const cells=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>{const x=map(c);return `<span class="vc${used.has(dec?x:c)?' hit':''}"><b>${c}</b><i>${x}</i></span>`}).join('');return `<div class="vizt">Bảng thay thế · chữ trên = bản rõ, chữ dưới = bản mã</div><div class="vz">${cells}</div>`}
+function caesar(){
+ const v=values.caesar,t=ensureText(),k=integer(v.shift,'Khóa k');asciiLetters(t);
+ const dec=v.op==='decrypt',out=dec?caesarGiaiMa(t,k):caesarMaHoa(t,k);
+ return{items:[[dec?'Bản rõ':'Bản mã',out],['k rút gọn mod 26',String(mod(k,26))]],primary:out,viz:strip(c=>caesarMaHoa(c,k),new Set(chiGiuAZ(t)),dec)}
+}
+function vigenere(){
+ const v=values.vigenere,t=ensureText(),k=v.key.trim();asciiLetters(t);
+ const dec=v.op==='decrypt',out=dec?vigenereGiaiMa(t,k):vigenereMaHoa(t,k);
+ return{items:[[dec?'Bản rõ':'Bản mã',out],['Từ khóa viết lặp lại',k.toUpperCase()]],primary:out}
+}
+function affine(){
+ const v=values.affine,t=ensureText(),a=integer(v.a,'Khóa a'),b=integer(v.b,'Khóa b');asciiLetters(t);
+ const dec=v.op==='decrypt',out=dec?affineGiaiMa(t,a,b):affineMaHoa(t,a,b);
+ return{items:[[dec?'Bản rõ':'Bản mã',out],['Cặp khóa (a, b)',`${mod(a,26)}, ${mod(b,26)}`],['a⁻¹ mod 26 (nghịch đảo của a)',String(nghichDaoMod(a,26))]],primary:out,viz:strip(c=>affineMaHoa(c,a,b),new Set(chiGiuAZ(t)),dec)}
+}
+function playfair(){
+ const v=values.playfair,t=ensureText(),dec=v.op==='decrypt';asciiLetters(t);
+ const key=playfairMaTran(v.key),str=chiGiuAZ(t).replace(/J/g,'I');
+ let pairs;
+ if(dec){if(str.length%2!==0)invalid(`Bản mã có ${str.length} chữ cái, nhưng phải là số chẵn.`);pairs=str.match(/.{2}/g)||[]}
+ else pairs=playfairTachCap(t);
+ const transformed=dec?playfairGiaiMa(t,v.key):playfairMaHoa(t,v.key),formatted=pfFormat(t,transformed);
+ return{items:[[dec?'Bản rõ (đã đổi J → I)':'Bản mã',formatted],[dec?'Bản mã tách cặp':'Bản rõ tách cặp',pairs.join(' ')],[dec?'Bản rõ theo cặp':'Bản mã theo cặp',transformed.match(/.{2}/g).join(' ')],['Ma trận khóa 5×5',key.matrix.map(r=>r.join('  ')).join('\n')]],primary:formatted}
+}
+function hill(){
+ const v=values.hill,t=ensureText(),n=integer(v.size,'Cấp ma trận',2,9);
+ if(!chiGiuAZ(t).length)invalid('Cần có ít nhất một chữ cái A–Z.');
+ const K=[];for(let r=0;r<n;r++){const row=[];for(let c=0;c<n;c++)row.push(mod(integer(v.matrix[r*n+c],`K[${r+1},${c+1}]`,-100000,100000),26));K.push(row)}
+ const dec=v.op==='decrypt',out=dec?hillGiaiMa(t,K):hillMaHoa(t,K);
+ const items=[[dec?'Bản rõ (chưa bỏ chữ X đã thêm)':'Bản mã',out],['Ma trận K (mod 26)',K.map(r=>r.join('\t')).join('\n')]];
+ if(dec)items.push(['Ma trận nghịch đảo K⁻¹ (mod 26)',hillMaTranNghichDao(K).map(r=>r.join('\t')).join('\n')]);
+ return{items,primary:out}
+}
+function rowCipher(){
+ const v=values.row,t=ensureText(),nums=hangKhoa(v.key),n=nums.length,filler=v.filler.trim().toUpperCase();
+ if(!/^[A-Z]$/.test(filler))invalid('Chữ cái điền thêm phải là đúng một chữ cái A–Z.');
+ const raw=chiGiuAZ(t);if(!raw)invalid('Cần có ít nhất một chữ cái A–Z.');
+ const dec=v.op==='decrypt',result=dec?hangGiaiMa(t,v.key):hangMaHoa(t,v.key,filler),header=nums.join(' ');
+ const items=[[dec?'Bản rõ (cuối có thể còn chữ điền thêm)':'Bản mã',result],['Khóa (thứ tự cột)',header]];
+ if(!dec){const data=raw+filler.repeat(mod(-raw.length,n)),rows=data.length/n;
+  items.push(['Bảng viết bản rõ theo hàng',header+'\n'+Array.from({length:rows},(_,r)=>data.slice(r*n,(r+1)*n).split('').join(' ')).join('\n')])}
+ return{items,primary:result}
+}
+
+/* ---------- DES: nhập/xuất dữ liệu + hiển thị từng bước ----------
+ * Kết quả thật luôn lấy từ desMaHoaKhoi / desGiaiMaKhoi (PHẦN 1).
+ * Các hàm "Vet/Chi tiet" chỉ chạy lại DES để HIỂN THỊ các bước trung gian. */
+const encoder=new TextEncoder();
+function bytesHex(data){return [...data].map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()}
+function hexBytes(data){const out=new Uint8Array(data.length/2);for(let i=0;i<out.length;i++)out[i]=parseInt(data.slice(2*i,2*i+2),16);return out}
+function four(bits){return bits.replace(/(.{4})/g,'$1 ').trim()}
+function six(bits){return bits.replace(/(.{6})/g,'$1 ').trim()}
+function cleanHex(v,label,exact=false){
+ const source=String(v??'').trim();if(!source)invalid('Hãy nhập '+label+'.');
+ const t=source.replace(/\s+/g,'').replace(/^0x/i,'');
+ if(!t||!/^[0-9a-fA-F]+$/.test(t))invalid(label+' chỉ gồm 0–9 và A–F.');
+ if(exact&&t.length!==16)invalid(label+' cần đúng 16 ký tự HEX (64 bit), hiện có '+t.length+'.');
+ return t.toUpperCase();
+}
+function readKey(v){
+ if(v.format==='hex'||v.keyfmt==='hex')return cleanHex(v.key,'Khóa K',true);
+ const raw=String(v.key??'');if(!raw)invalid('Hãy nhập khóa K.');
+ const b=encoder.encode(raw);
+ if(b.length!==8)invalid('Khóa K phải đúng 8 byte, hiện có '+b.length+' byte (chữ có dấu chiếm hơn 1 byte).');
+ return bytesHex(b);
+}
+// Chi tiết 1 vòng Feistel (E → XOR khóa → S-box → P) để hiển thị
+function desVongChiTiet(r,k){
+ const expanded=hoanVi(r,DES_E),mixed=xorBit(expanded,k);let output='',lookups=[];
+ for(let i=0;i<8;i++){
+  const block=mixed.slice(i*6,i*6+6),row=parseInt(block[0]+block[5],2),col=parseInt(block.slice(1,5),2);
+  const result=DES_S[i][row*16+col].toString(2).padStart(4,'0');
+  output+=result;lookups.push(`S${i+1}(${block}) [${row},${col}] = ${result}`);
+ }
+ return {expanded,mixed,substituted:output,permuted:hoanVi(output,DES_P),lookups};
+}
+// Chạy lại DES trên 1 khối để ghi lại IP, L/R từng vòng, đảo nửa, IP⁻¹
+function desVetKhoi(input,keyHex,decrypt){
+ const keys=desKhoaCon(keyHex),order=decrypt?[...keys].reverse():keys;
+ const begin=hoanVi(hexSangBit(input),DES_IP),l0=begin.slice(0,32),r0=begin.slice(32);
+ let L=l0,R=r0,first=null;const rounds=[];
+ for(let i=0;i<16;i++){const tr=desVongChiTiet(R,order[i]);if(i===0)first=tr;[L,R]=[R,xorBit(L,tr.permuted)];rounds.push({i:i+1,key:order[i],l:L,r:R})}
+ const swapped=R+L;
+ return {begin,l0,r0,first,rounds,swapped,finalBits:hoanVi(swapped,DES_FP)};
+}
+function traceRows(source,keyHex,answer,decrypt,trace){
+ const keyBits=hexSangBit(keyHex),keys=desKhoaCon(keyHex),pc1=hoanVi(keyBits,DES_PC1),r1=trace.rounds[0],first=trace.first;
+ const rounds=trace.rounds.map(r=>`${String(r.i).padStart(2,'0')}    ${bitSangHex(r.l)}    ${bitSangHex(r.r)}    K${String(decrypt?17-r.i:r.i).padStart(2,'0')}`).join('\n');
+ const keyRows=keys.map((key,i)=>`K${String(i+1).padStart(2,'0')}  ${six(key)}`).join('\n');
+ const firstRow=[`E(R0)        = ${six(first.expanded)}`,`Khóa vòng 1   = ${six(decrypt?keys[15]:keys[0])}`,`E(R0) XOR K   = ${six(first.mixed)}`,`S-box        = ${four(first.substituted)}`,`P(S)         = ${four(first.permuted)}`,`L1           = ${four(r1.l)}`,`R1           = ${four(r1.r)}`,'',...first.lookups].join('\n');
+ return [
+  ['Khối vào (HEX)',source],
+  ['Bước 1 · Khóa K (64 bit)',four(keyBits)],
+  ['Hoán vị PC-1 · C0 và D0',`C0  ${four(pc1.slice(0,28))}\nD0  ${four(pc1.slice(28))}`],
+  ['16 khóa con K1…K16 (PC-2, 48 bit)',keyRows],
+  ['Bước 2 · Hoán vị đầu IP',`IP = ${four(trace.begin)}\nL0 = ${four(trace.l0)}\nR0 = ${four(trace.r0)}`],
+  ['Bước 3 · Chi tiết vòng 1',firstRow],
+  ['16 vòng Feistel · Lᵢ và Rᵢ',`Vòng  Lᵢ          Rᵢ          Khóa\n${rounds}`],
+  ['Bước 4 · Đảo hai nửa (R16 L16)',four(trace.swapped)],
+  ['Bước 5 · Hoán vị cuối IP⁻¹',four(trace.finalBits)],
+  ['Kết quả khối đầu (HEX)',answer]
+ ];
+}
+// Mã hoá hoặc giải mã 1 khối bằng hàm thuật toán tương ứng
+const desMotKhoi=(hex,key,decrypt)=>decrypt?desGiaiMaKhoi(hex,key):desMaHoaKhoi(hex,key);
+function desXuLy(v){
+ const key=readKey(v),decrypt=v.op==='decrypt';
+ if(v.format==='hex'){
+  const input=cleanHex(v.text,decrypt?'Bản mã C':'Bản rõ M',true),value=desMotKhoi(input,key,decrypt);
+  return {items:[[decrypt?'Bản rõ M (HEX)':'Bản mã C (HEX)',value],...traceRows(input,key,value,decrypt,desVetKhoi(input,key,decrypt))],primary:value};
+ }
+ // Chế độ chữ: cắt thành các khối 8 byte, đệm PKCS#7, chạy từng khối (ECB, không IV)
+ const raw=String(v.text??'');if(!raw.length)invalid(decrypt?'Hãy nhập bản mã HEX để giải mã.':'Hãy nhập bản rõ cần mã hóa.');
+ let inputBytes,padCount=0;
+ if(decrypt){
+  const ct=cleanHex(raw,'Bản mã HEX');
+  if(ct.length%16!==0)invalid('Bản mã HEX phải gồm các khối 16 ký tự (8 byte), hiện có '+ct.length+' ký tự.');
+  if(ct.length>131088)invalid('Bản mã quá dài (tối đa khoảng 64 KiB văn bản).');
+  inputBytes=hexBytes(ct);
+ }else{
+  inputBytes=encoder.encode(raw);
+  if(inputBytes.length>64*1024)invalid('Bản rõ vượt quá 64 KiB. Hãy dùng tệp nhỏ hơn.');
+  padCount=8-inputBytes.length%8;
+  const padded=new Uint8Array(inputBytes.length+padCount);padded.set(inputBytes);padded.fill(padCount,inputBytes.length);inputBytes=padded;
+ }
+ const outputBytes=new Uint8Array(inputBytes.length);let firstIn='',firstOut='';
+ for(let i=0;i<inputBytes.length;i+=8){
+  const h=bytesHex(inputBytes.subarray(i,i+8)),out=desMotKhoi(h,key,decrypt);
+  outputBytes.set(hexBytes(out),i);
+  if(i===0){firstIn=h;firstOut=out;}
+ }
+ let primary,extra=[];
+ if(!decrypt){
+  primary=bytesHex(outputBytes);
+  extra=[['Số khối 64 bit',String(inputBytes.length/8)],['Số byte điền thêm (PKCS#7)',String(padCount)],['Bản rõ khối đầu (HEX)',firstIn]];
+ }else{
+  if(!outputBytes.length)invalid('Bản mã trống.');
+  const padding=outputBytes[outputBytes.length-1];
+  if(padding<1||padding>8||padding>outputBytes.length||outputBytes.slice(-padding).some(n=>n!==padding))
+   invalid('Giải mã không được: có thể sai khóa, bản mã bị sửa hoặc phần điền thêm (PKCS#7) không đúng.');
+  let plain;
+  try{plain=new TextDecoder('utf-8',{fatal:true}).decode(outputBytes.subarray(0,outputBytes.length-padding))}
+  catch{invalid('Kết quả giải mã không phải chữ hợp lệ. Hãy kiểm tra lại khóa và bản mã HEX.');}
+  primary=plain;
+  extra=[['Số khối 64 bit',String(inputBytes.length/8)],['Số byte điền thêm đã bỏ',String(padding)],['Bản rõ khối đầu (HEX)',firstOut]];
+ }
+ return {items:[[decrypt?'Bản rõ':'Bản mã (HEX)',primary],...extra,...traceRows(firstIn,key,firstOut,decrypt,desVetKhoi(firstIn,key,decrypt))],primary};
+}
+
+/* ---------- RSA và Diffie–Hellman: kiểm tra số nhập rồi gọi PHẦN 1 ---------- */
+const NhapSo=(()=>{
+ const MAX=18446744073709551615n;
+ function read(value,label,min=0n,max=MAX){const s=String(value??'').trim();if(!/^\d+$/.test(s))invalid(label+' phải là số nguyên không âm (chỉ gồm chữ số).');if(s.length>24)invalid(label+' quá lớn (tối đa 64 bit).');const n=BigInt(s);if(n<min||n>max)invalid(label+` phải nằm trong khoảng ${min} đến ${max}.`);return n}
+ function isPrime(n){if(n<2n)return false;for(const p of [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n]){if(n===p)return true;if(n%p===0n)return false}let s=0,d=n-1n;while(!(d&1n)){d>>=1n;s++}for(let a of [2n,325n,9375n,28178n,450775n,9780504n,1795265022n]){a%=n;if(a===0n)continue;let x=luyThuaMod(a,d,n);if(x===1n||x===n-1n)continue;let composite=true;for(let j=1;j<s;j++){x=x*x%n;if(x===n-1n){composite=false;break}}if(composite)return false}return true}
+ function prime(value,label){const n=read(value,label,2n);if(!isPrime(n))invalid(label+' = '+n+' không phải số nguyên tố.');return n}
+ function rsaKeys(v){const p=prime(v.p,'p'),q=prime(v.q,'q');if(p===q)invalid('p và q phải là hai số nguyên tố khác nhau.');const n=p*q;if(n>MAX)invalid('Tích p·q quá lớn (tối đa 64 bit).');const phi=(p-1n)*(q-1n);if(phi<=2n)invalid('φ(n) quá nhỏ, không chọn được e.');const e=read(v.e,'e',2n,phi-1n);if(uclnBig(e,phi)!==1n)invalid('e phải nguyên tố cùng nhau với φ(n) = '+phi+'.');const k=rsaTaoKhoa(p,q,e);return{p,q,n,phi,e,d:k.d}}
+ function rsa(v){const action=v.rsaaction,derived=action==='keys'||v.rsasource==='derive',key=derived?rsaKeys(v):null,n=derived?key.n:read(v.n,'Số n',3n);let exponent,letterOut,outputLabel,input;
+ if(action==='keys')return{items:[['Khóa riêng d',key.d],['n = p·q',`${key.p} × ${key.q} = ${key.n}`],['φ(n) = (p−1)(q−1)',`${key.p-1n} × ${key.q-1n} = ${key.phi}`],['d = e⁻¹ mod φ(n)',`${key.e} × ${key.d} ≡ 1 (mod ${key.phi})`],['Khóa công khai (e, n)',`(${key.e}, ${key.n})`],['Khóa riêng (d, n)',`(${key.d}, ${key.n})`]],primary:key.d.toString()};
+ const pub=action==='encrypt'||action==='verify';exponent=derived?(pub?key.e:key.d):read(pub?v.publicE:v.d,pub?'e':'d',1n,n-1n);
+ if(!derived&&pub&&exponent<2n)invalid('Khóa công khai e phải ≥ 2.');
+ const inputId=action==='decrypt'?'cipher':action==='verify'?'signature':'message';input=read(v[inputId],action==='decrypt'?'Bản mã C':action==='verify'?'Chữ ký S':'Bản rõ M',0n,n-1n);
+ if(action==='verify'){
+  const m=read(v.message,'Bản rõ M',0n,n-1n),ok=rsaKiemTra(m,input,exponent,n),out=luyThuaMod(input,exponent,n);
+  return{items:[['Kết luận',ok?'Hợp lệ':'Không hợp lệ'],['M ban đầu',m],['M′ = S^e mod n',`${input}^${exponent} mod ${n} = ${out}`],['Số n',n],['Khóa công khai e',exponent],...(key?[['φ(n)',key.phi],['d',key.d]]:[])],primary:ok?'Hợp lệ':'Không hợp lệ'}
+ }
+ const out=action==='encrypt'?rsaMaHoa(input,exponent,n):action==='decrypt'?rsaGiaiMa(input,exponent,n):rsaKy(input,exponent,n);
+ letterOut=action==='encrypt'?'Bản mã C':action==='decrypt'?'Bản rõ M':'Chữ ký S';outputLabel=action==='encrypt'?'C = M^e mod n':action==='decrypt'?'M = C^d mod n':'S = M^d mod n';
+ const items=[[letterOut,out],[outputLabel,`${input}^${exponent} mod ${n} = ${out}`],['Số n',n],[pub?'Khóa công khai e':'Khóa riêng d',exponent]];
+ if(key)items.push(['φ(n)',key.phi],['Khóa công khai (e, n)',`(${key.e}, ${n})`],['Khóa riêng (d, n)',`(${key.d}, ${n})`]);
+ return{items,primary:out.toString()};
+ }
+ function dh(v){const q=prime(v.q,'Số nguyên tố q');if(q<5n)invalid('q phải ≥ 5 để chọn được khóa riêng trong khoảng 1…q−2.');const alpha=read(v.alpha,'α',2n,q-1n),xa=read(v.xa,'xA',1n,q-2n),xb=read(v.xb,'xB',1n,q-2n);
+  const ya=dhKhoaCongKhai(alpha,xa,q),yb=dhKhoaCongKhai(alpha,xb,q),ka=dhKhoaChung(yb,xa,q),kb=dhKhoaChung(ya,xb,q);
+  if(ka!==kb)invalid('Lỗi tính: hai khóa bí mật không trùng nhau.');
+  return{items:[['Khóa bí mật chung K',ka],['Khóa công khai của A: YA = α^xA mod q',`${alpha}^${xa} mod ${q} = ${ya}`],['Khóa công khai của B: YB = α^xB mod q',`${alpha}^${xb} mod ${q} = ${yb}`],['A tính: K = YB^xA mod q',`${yb}^${xa} mod ${q} = ${ka}`],['B tính: K = YA^xB mod q',`${ya}^${xb} mod ${q} = ${kb}`]],primary:ka.toString()}}
+ return{rsa,dh};
+})();
+
+function dispatch(){switch(active){case'caesar':return caesar();case'vigenere':return vigenere();case'affine':return affine();case'playfair':return playfair();case'hill':return hill();case'row':return rowCipher();case'des':return desXuLy(values.des);case'rsa':return NhapSo.rsa(values.rsa);case'dh':return NhapSo.dh(values.dh);default:invalid('Chưa có thuật toán này.')}}
+
+$('controls').addEventListener('input',e=>{
+ const el=e.target;
+ if(el.matches('[data-field]'))values[active][el.dataset.field]=el.value;
+ if(el.matches('[data-mat]'))values.hill.matrix[Number(el.dataset.mat)]=el.value;
+ if(active==='playfair'&&el.id==='f-key')$('pf-table').innerHTML=playfairTable();
+ if($('notice').textContent)notice('');
+ clearResult();
+});
+$('controls').addEventListener('change',e=>{
+ const el=e.target;
+ if(el.dataset.field){const id=el.dataset.field;const old=id==='size'?values.hill.matrix.length:0;values[active][id]=el.value;
+  if(active==='hill'&&id==='size'){matrixResize(Number(el.value));$('controls').innerHTML=formHTML()}
+  else if(active==='rsa'&&(id==='rsaaction'||id==='rsasource')){$('controls').innerHTML=formHTML()}
+  else if(active==='des'&&id==='keyfmt'){$('controls').innerHTML=formHTML()}
+    clearResult();notice('');
+ }
+ if(el.id==='fileinput')loadFile(el);
+});
+$('controls').addEventListener('click',e=>{const formatBtn=e.target.closest('[data-des-format]');if(formatBtn&&active==='des'){const v=values.des;if(formatBtn.dataset.desFormat!==v.format){v.format=formatBtn.dataset.desFormat;v.keyfmt=v.format==='hex'?'hex':'utf8';v.text='';v.key='';$('controls').innerHTML=formHTML();clearResult();notice('')}return;}const b=e.target.closest('[data-op]');if(!b)return;saveFields();values[active].op=b.dataset.op;$('controls').innerHTML=formHTML();$('run').textContent=values[active].op==='decrypt'?'Giải mã':'Mã hóa';$('reverse').textContent=values[active].op==='decrypt'?'Mã hóa lại kết quả':'Giải mã kết quả';clearResult();notice('')});
+async function loadFile(el){const f=el.files&&el.files[0];if(!f)return;const limit=active==='des'?64*1024:512*1024;if(!f.name.toLowerCase().endsWith('.txt')){notice('Chỉ mở được tệp .txt.');el.value='';return}if(f.size>limit){notice(`Tệp quá lớn (tối đa ${Math.floor(limit/1024)} KiB).`);el.value='';return}try{const buf=await f.arrayBuffer();const text=new TextDecoder('utf-8',{fatal:true}).decode(buf);values[active].text=text;$('f-text').value=text;$('filename').textContent=f.name;live();notice('Đã mở tệp: '+f.name,'success')}catch{notice('Không đọc được tệp. Hãy lưu tệp .txt với mã hóa UTF-8.')}}
+$('run').addEventListener('click',()=>{saveFields();clearResult();notice('');try{const data=dispatch();showResult(data)}catch(e){$('status').textContent='Có lỗi';notice(e instanceof Error?e.message:'Không tính được. Hãy kiểm tra lại các số đã nhập.')}});
+$('clear').addEventListener('click',()=>{
+ const previous=values[active];const fresh=emptyValues(active);
+ for(const k of ['op','rsaaction','rsasource','size','format','keyfmt'])if(k in previous)fresh[k]=previous[k];
+ if(active==='hill')fresh.matrix=Array.from({length:Number(fresh.size)**2},()=>'');
+ const id=active,snap=structuredClone(previous),had=Object.entries(snap).some(([k,x])=>Array.isArray(x)?x.some(Boolean):!['op','size','rsaaction','rsasource','format','keyfmt'].includes(k)&&x!=='');
+ values[active]=fresh;
+ $('controls').innerHTML=formHTML();clearResult();notice('');
+ if(had)noticeUndo('Đã xóa.',()=>{if(active!==id)return;values[id]=snap;$('controls').innerHTML=formHTML();live()});
+ const first=$('controls').querySelector('textarea, input[type=text]');first?.focus();
+});
+/* ---------- VÍ DỤ NGẪU NHIÊN: luôn đúng thuật toán, chế độ, cấp ma trận đang chọn ---------- */
+const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const WORDS=['HELLOWORLD','ATTACKATDAWN','MEETMEATNOON','CRYPTOGRAPHY','SECURITYFIRST','DEFENDTHEEASTWALL','LEARNBYDOING','PUBLICKEYSYSTEM','THEQUICKBROWNFOX','SENDMOREMONEY','HIDDENMESSAGE','NETWORKSAFETY','COMPUTERSCIENCE','GOODLUCKTOYOU','SIMPLEBUTSTRONG','WEBDEVELOPER','CLOUDCOMPUTING','BREAKTHECODE','WEEKENDPLAN','OPENTHEGATE'];
+const KEYS=['LEMON','MONARCHY','SECRET','CIPHER','KEYWORD','PLAYFAIR','CLOUD','ENIGMA','VIETNAM','HANOI','SUMMER','TOWER','GOLDEN','MATRIX'];
+const VI=['Xin chào DES!','Mật mã học','Hà Nội mùa thu','Học là vui','An toàn thông tin','Bí mật 2026','Điện toán đám mây','Chúc bạn thi tốt!'];
+const KEY8=['12345678','password','SECRET12','abcdefgh','CRYPTO!9','matkhau8','KEY00000','Hanoi123'];
+const PRIMES=[11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+const rndHex=n=>Array.from({length:n},()=>'0123456789ABCDEF'[R(16)]).join('');
+const rndText=(len)=>{let t=shuf(WORDS).join('');return t.slice(0,len)};
+function exRSA(v){
+ let p,q,phi,e;
+ for(;;){p=pick(PRIMES);q=pick(PRIMES);if(p===q)continue;phi=(p-1)*(q-1);const c=shuf([3,5,7,11,13,17,19,23,29,31,37,65537]).filter(x=>x<phi&&uclnBig(BigInt(x),BigInt(phi))===1n);if(c.length){e=c[0];break}}
+ const n=p*q,d=Number(rsaTaoKhoa(BigInt(p),BigInt(q),BigInt(e)).d),M=1+R(n-2),pw=(a,b)=>String(luyThuaMod(BigInt(a),BigInt(b),BigInt(n)));
+ const o={...structuredClone(DEFAULTS.rsa),rsaaction:v.rsaaction,rsasource:v.rsaaction==='keys'?'derive':v.rsasource,p:String(p),q:String(q),e:String(e),n:String(n),publicE:String(e),d:String(d),message:String(M),cipher:pw(M,e),signature:pw(M,d)};
+ if(v.rsaaction==='verify'&&Math.random()<.25)o.signature=String((Number(o.signature)+1+R(n-2))%n);
+ return o;
+}
+function exDH(){
+ const q=pick(PRIMES.slice(0,14)),roots=[];
+ for(let g=2;g<q;g++){let x=1,k=0;do{x=x*g%q;k++}while(x!==1);if(k===q-1)roots.push(g)}
+ return{q:String(q),alpha:String(pick(roots)),xa:String(1+R(q-2)),xb:String(1+R(q-2))};
+}
+function makeExample(){
+ const v=values[active],op=v.op||'encrypt',dec=op==='decrypt',w=pick(WORDS);
+ const wrap=(plain,enc)=>dec?enc(plain):plain;
+ switch(active){
+ case'caesar':{const k=1+R(25);return{op,text:wrap(w,t=>caesarMaHoa(t,k)),shift:String(k)}}
+ case'vigenere':{const k=pick(KEYS);return{op,text:wrap(w,t=>vigenereMaHoa(t,k)),key:k}}
+ case'affine':{const a=pick([3,5,7,9,11,15,17,19,21,23,25]),b=R(26);return{op,text:wrap(w,t=>affineMaHoa(t,a,b)),a:String(a),b:String(b)}}
+ case'playfair':{const k=pick(KEYS);return{op,text:wrap(w,t=>playfairMaHoa(t,k)),key:k}}
+ case'hill':{const n=Number(v.size)||2;let K,tries=0;do{K=Array.from({length:n},()=>Array.from({length:n},()=>R(n>3?10:26)));try{hillMaTranNghichDao(K);break}catch{}}while(++tries<400);
+  const t=rndText(n*(1+R(2))).padEnd(n,'X');return{op,size:String(n),matrix:K.flat().map(String),text:wrap(t,x=>hillMaHoa(x,K))}}
+ case'row':{const n=3+R(4),k=shuf(Array.from({length:n},(_,i)=>i+1)).join(''),f=pick(['X','Z','Q']);return{op,key:k,filler:f,text:wrap(w,t=>hangMaHoa(t,k,f))}}
+ case'des':{const hex=v.format==='hex',key=hex?rndHex(16):pick(KEY8),o={op,format:hex?'hex':'text',key,keyfmt:hex?'hex':'utf8',text:hex?rndHex(16):pick(VI)};
+  if(dec)o.text=desXuLy({...o,op:'encrypt'}).primary;return o}
+ case'rsa':return exRSA(v);
+ default:return exDH();
+ }
+}
+function exampleClick(){
+ const before=JSON.stringify(values[active]);let ex,t=0;
+ do{ex=makeExample()}while(JSON.stringify(ex)===before&&++t<6);
+ values[active]=ex;render();$('run').click();
+ if(matchMedia('(max-width:959px)').matches)$('results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+}
+$('example').addEventListener('click',exampleClick);
+$('reverse').addEventListener('click',()=>{if(!hasResult||active==='rsa'||active==='dh')return;saveFields();values[active].text=primaryResult;values[active].op=values[active].op==='encrypt'?'decrypt':'encrypt';$('controls').innerHTML=formHTML();$('run').textContent=values[active].op==='decrypt'?'Giải mã':'Mã hóa';$('reverse').textContent=values[active].op==='decrypt'?'Mã hóa lại kết quả':'Giải mã kết quả';live()});
+$('copy').addEventListener('click',async()=>{if(!hasResult)return;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(primaryResult)}else{const temp=document.createElement('textarea');temp.value=primaryResult;document.body.append(temp);temp.select();if(!document.execCommand('copy'))throw Error('blocked');temp.remove()}flash($('copy'),'Đã sao chép')}catch{notice('Trình duyệt không cho sao chép tự động. Hãy bôi đen kết quả rồi nhấn Ctrl+C.')}});
+$('download').addEventListener('click',()=>{if(!hasResult)return;const blob=new Blob([primaryResult],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=resultFile;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('run').click()}});
+const isBlank=v=>Object.entries(v).every(([k,x])=>Array.isArray(x)?x.every(y=>!y):['op','size','rsaaction','rsasource','format','keyfmt'].includes(k)||!x);
+const _cr=clearResult;clearResult=()=>{};
+let lt;function live(){clearTimeout(lt);lt=setTimeout(runLive,180)}
+function runLive(){saveFields();try{const d=dispatch();const n=$('notice').firstElementChild;if(n&&(n.classList.contains('hint')||n.classList.contains('error')))notice('');showResult(d)}catch(e){_cr();$('status').textContent='Đang chờ đề bài';notice(e instanceof Error?e.message:'Hãy kiểm tra lại đề bài.','hint')}}
+for(const ev of ['input','change','click'])$('controls').addEventListener(ev,live);
+$('menu').addEventListener('click',()=>{const o=document.body.classList.toggle('menu-open');$('menu').setAttribute('aria-expanded',String(o))});
+navBuild();values.caesar=makeExample();render();
+</script>
+</body>
+</html>
